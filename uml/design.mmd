@@ -1,0 +1,137 @@
+%% Klassdiagram, del A — Smarta hemmet
+%% Renderas till uml/design.png (se uml/README.md).
+classDiagram
+
+    namespace capability {
+        class Switchable {
+            <<interface>>
+            +turnOn() void
+            +turnOff() void
+            +isOn() boolean
+        }
+        class Dimmable {
+            <<interface>>
+            +setBrightness(int percent) void
+            +getBrightness() int
+        }
+        class Lockable {
+            <<interface>>
+            +lock() void
+            +unlock() void
+            +isLocked() boolean
+        }
+        class TemperatureAdjustable {
+            <<interface>>
+            +setTargetTemperature(int celsius) void
+            +getTargetTemperature() int
+        }
+        class BatteryPowered {
+            <<interface>>
+            +getBatteryLevel() int
+        }
+        class MotionDetectable {
+            <<interface>>
+            +activate() void
+            +deactivate() void
+            +isActive() boolean
+            +detectMotion() boolean
+        }
+        class Openable {
+            <<interface>>
+            +open(int percent) void
+            +getOpening() int
+        }
+    }
+
+    namespace device {
+        class Device {
+            <<abstract>>
+            -id String
+            -name String
+            -room String
+            +getId() String
+            +getName() String
+            +getRoom() String
+            +describe() String
+        }
+        class Lamp
+        class DimmableLamp
+        class WallSocket
+        class Thermostat
+        class DoorLock
+        class MotionSensor
+        class Blind
+    }
+
+    namespace home {
+        class Home {
+            -devices Map
+            +addDevice(Device) void
+            +findById(String) Device
+            +devicesInRoom(String) List
+            +devices() List
+            +lowBatteryDevices() List
+        }
+    }
+
+    namespace scene {
+        class Scene {
+            -name String
+            -actions List
+            +addAction(Action) void
+            +run(Home) int
+        }
+        class Action {
+            <<interface>>
+            +apply(Home) int
+        }
+        class SwitchOn
+        class SwitchOff
+        class DimTo
+        class SetTemperature
+        class LockAll
+        class ActivateMotion
+        class OpenAll
+    }
+
+    %% Generalisering: arv mellan klasser och mellan gränssnitt
+    Device <|-- Lamp
+    Lamp <|-- DimmableLamp
+    Device <|-- WallSocket
+    Device <|-- Thermostat
+    Device <|-- DoorLock
+    Device <|-- MotionSensor
+    Device <|-- Blind
+    Switchable <|-- Dimmable
+
+    %% Realisering: enheter som uppfyller förmågor
+    Switchable <|.. Lamp
+    Dimmable <|.. DimmableLamp
+    Switchable <|.. WallSocket
+    TemperatureAdjustable <|.. Thermostat
+    Lockable <|.. DoorLock
+    BatteryPowered <|.. DoorLock
+    MotionDetectable <|.. MotionSensor
+    BatteryPowered <|.. MotionSensor
+    Openable <|.. Blind
+
+    %% Realisering: åtgärder
+    Action <|.. SwitchOn
+    Action <|.. SwitchOff
+    Action <|.. DimTo
+    Action <|.. SetTemperature
+    Action <|.. LockAll
+    Action <|.. ActivateMotion
+    Action <|.. OpenAll
+
+    %% Aggregation: hemmet äger enheterna men de kan leva vidare
+    Home "1" o-- "0..*" Device
+
+    %% Komposition: ett scenario består av sina åtgärder
+    Scene "1" *-- "1..*" Action : består av
+
+    %% Beroenden
+    Scene ..> Home : körs mot
+    Action ..> Home : frågar efter enheter
+    Action ..> Switchable : påverkar via förmåga
+    Home ..> BatteryPowered : letar efter
