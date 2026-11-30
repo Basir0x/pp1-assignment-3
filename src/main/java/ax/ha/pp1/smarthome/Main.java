@@ -1,5 +1,6 @@
 package ax.ha.pp1.smarthome;
 
+import ax.ha.pp1.smarthome.device.Blind;
 import ax.ha.pp1.smarthome.device.Device;
 import ax.ha.pp1.smarthome.device.DimmableLamp;
 import ax.ha.pp1.smarthome.device.DoorLock;
@@ -11,9 +12,11 @@ import ax.ha.pp1.smarthome.home.Home;
 import ax.ha.pp1.smarthome.scene.ActivateMotion;
 import ax.ha.pp1.smarthome.scene.DimTo;
 import ax.ha.pp1.smarthome.scene.LockAll;
+import ax.ha.pp1.smarthome.scene.OpenAll;
 import ax.ha.pp1.smarthome.scene.Scene;
 import ax.ha.pp1.smarthome.scene.SetTemperature;
 import ax.ha.pp1.smarthome.scene.SwitchOff;
+import ax.ha.pp1.smarthome.scene.SwitchOn;
 
 import java.util.List;
 
@@ -34,6 +37,7 @@ public class Main {
 
         run(home, filmkval());
         run(home, godnatt());
+        run(home, morgon());
     }
 
     /** Ett hem med minst en enhet av varje slag, i fyra rum. */
@@ -50,12 +54,14 @@ public class Main {
         golvlampa.setBrightness(60);
         home.addDevice(golvlampa);
         home.addDevice(new Thermostat("vardagsrum-termostat", "Termostat", "Vardagsrum", 21));
+        home.addDevice(new Blind("vardagsrum-persienn", "Persienn", "Vardagsrum"));
 
         home.addDevice(new DimmableLamp("sovrum-sang", "Sänglampa", "Sovrum"));
         home.addDevice(new Thermostat("sovrum-termostat", "Termostat", "Sovrum", 19));
         DoorLock altandorr = new DoorLock("sovrum-altandorr", "Altandörr", "Sovrum", 15);
         altandorr.lock();
         home.addDevice(altandorr);
+        home.addDevice(new Blind("sovrum-persienn", "Persienn", "Sovrum"));
 
         Lamp koksLampa = new Lamp("kok-tak", "Kökslampa", "Kök");
         koksLampa.turnOn();
@@ -82,6 +88,14 @@ public class Main {
         scene.addAction(new SetTemperature(18, null));
         scene.addAction(new LockAll(null));
         scene.addAction(new ActivateMotion(null));
+        return scene;
+    }
+
+    /** Öppnar alla persienner och tänder i köket. */
+    private static Scene morgon() {
+        Scene scene = new Scene("Morgon");
+        scene.addAction(new OpenAll(100, null));
+        scene.addAction(new SwitchOn("Kök"));
         return scene;
     }
 
