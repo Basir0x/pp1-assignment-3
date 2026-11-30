@@ -1,0 +1,25 @@
+%% Sekvensdiagram: vad som händer när Main kör Godnatt, för åtgärden "släck allt"
+%% och taklampan i hallen. Renderas till uml/sequence-goodnight.png (se uml/README.md).
+sequenceDiagram
+    participant main as main : Main
+    participant scen as godnatt : Scene
+    participant atgard as slackaAllt : SwitchOff
+    participant hem as hemmet : Home
+    participant lampa as taklampa : Lamp
+
+    main->>scen: run(hemmet)
+    activate scen
+    scen->>atgard: apply(hemmet)
+    activate atgard
+    atgard->>hem: devices()
+    activate hem
+    hem-->>atgard: List<Device>
+    deactivate hem
+    loop varje enhet som är Switchable
+        atgard->>lampa: turnOff()
+        lampa-->>atgard: färdig
+    end
+    atgard-->>scen: 1 påverkad enhet
+    deactivate atgard
+    scen-->>main: summan av alla åtgärder
+    deactivate scen

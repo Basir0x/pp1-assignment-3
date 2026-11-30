@@ -5,7 +5,7 @@
 | `design.mmd` | Klassdiagram från del A (Mermaid, källan) |
 | `design.png` | Exporterad bild av `design.mmd` |
 | `class-diagram.mmd`, `class-diagram.png` | Klassdiagram över den färdiga koden (del B) |
-| `sequence-goodnight.png` | Sekvensdiagram för Godnatt (del B) |
+| `sequence-goodnight.mmd`, `sequence-goodnight.png` | Sekvensdiagram för Godnatt (del B) |
 
 ## Rita om bilden
 
